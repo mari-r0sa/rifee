@@ -11,8 +11,8 @@ import { AuthService } from '../auth.service';
   template: `
     <form class="form card" (ngSubmit)="cadastrar()">
       <h2>Cadastro</h2>
-      <label>E-mail <input type="email" name="email" [(ngModel)]="email" required></label>
-      <label>Telefone <input type="tel" name="telefone" [(ngModel)]="telefone" minlength="8" required></label>
+      <label>Nome <input type="text" name="nome" [(ngModel)]="nome" minlength="2" required></label>
+      <label>Telefone (com DDD) <input type="tel" name="telefone" [(ngModel)]="telefone" placeholder="(11) 99999-9999" required></label>
       <label>Senha (mín. 6 caracteres) <input type="password" name="senha" [(ngModel)]="senha" minlength="6" required></label>
       @if (erro) { <p class="erro">{{ erro }}</p> }
       <button type="submit" [disabled]="carregando">Cadastrar</button>
@@ -23,7 +23,7 @@ import { AuthService } from '../auth.service';
 export class CadastroComponent {
   private auth = inject(AuthService);
   private router = inject(Router);
-  email = '';
+  nome = '';
   telefone = '';
   senha = '';
   erro = '';
@@ -32,7 +32,7 @@ export class CadastroComponent {
   cadastrar() {
     this.erro = '';
     this.carregando = true;
-    this.auth.cadastrar(this.email, this.senha, this.telefone).subscribe({
+    this.auth.cadastrar(this.nome, this.telefone, this.senha).subscribe({
       next: () => this.router.navigate(['/login']),
       error: (e: HttpErrorResponse) => {
         this.carregando = false;

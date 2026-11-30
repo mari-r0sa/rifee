@@ -1,23 +1,41 @@
 from datetime import datetime
+from decimal import Decimal
 from typing import Literal
 
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, Field, field_validator
+
+from .telefone import normalizar_telefone
 
 
-class CadastroIn(BaseModel):
-    email: EmailStr
+class _ComTelefone(BaseModel):
+    telefone: str
+
+    @field_validator("telefone")
+    @classmethod
+    def _normalizar(cls, v: str) -> str:
+        return normalizar_telefone(v)
+
+
+class CadastroIn(_ComTelefone):
+    nome: str = Field(min_length=2, max_length=100)
     senha: str = Field(min_length=6, max_length=72)  # limite do bcrypt
-    telefone: str = Field(min_length=8, max_length=20)
+
+    @field_validator("nome")
+    @classmethod
+    def _limpar_nome(cls, v: str) -> str:
+        v = " ".join(v.split())
+        if len(v) < 2:
+            raise ValueError("Informe o nome.")
+        return v
 
 
-class LoginIn(BaseModel):
-    email: EmailStr
+class LoginIn(_ComTelefone):
     senha: str = Field(max_length=72)
 
 
 class UsuarioOut(BaseModel):
     id: int
-    email: str
+    nome: str
     telefone: str
     admin: bool
 
@@ -29,9 +47,9 @@ class TokenOut(BaseModel):
     usuario: UsuarioOut
 
 
-class ReservaIn(BaseModel):
+class ReservaLoteIn(BaseModel):
     # O intervalo 1..300 é validado na rota (resposta 400 em português).
-    numero: int
+    numeros: list[int]
 
 
 class NumeroOut(BaseModel):
@@ -43,6 +61,9 @@ class NumeroOut(BaseModel):
 class MapaOut(BaseModel):
     numeros: list[NumeroOut]
     minhas_reservas: list[int]
+    valor_unitario: Decimal
+    pendentes: int
+    total_devido: Decimal
 
 
 class ReservaCriadaOut(BaseModel):
@@ -52,11 +73,19 @@ class ReservaCriadaOut(BaseModel):
     criado_em: datetime
 
 
+class ReservaLoteOut(BaseModel):
+    reservas: list[ReservaCriadaOut]
+    valor_unitario: Decimal
+    quantidade: int
+    valor_total: Decimal
+
+
 class ReservaAdminOut(BaseModel):
     id: int
     numero: int
     confirmado: bool
     criado_em: datetime
     usuario_id: int
-    email: str
+    nome: str
     telefone: str
+    valor_unitario: Decimal

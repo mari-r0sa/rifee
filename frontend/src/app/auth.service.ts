@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { tap } from 'rxjs';
 import { API_URL } from './api';
 
-export interface Usuario { id: number; email: string; telefone: string; admin: boolean; }
+export interface Usuario { id: number; nome: string; telefone: string; admin: boolean; }
 interface TokenResposta { token: string; expira_em_horas: number; usuario: Usuario; }
 
 const CHAVE = 'rifas_sessao';
@@ -14,8 +14,8 @@ export class AuthService {
   private http = inject(HttpClient);
   private router = inject(Router);
 
-  login(email: string, senha: string) {
-    return this.http.post<TokenResposta>(`${API_URL}/auth/login`, { email, senha }).pipe(
+  login(telefone: string, senha: string) {
+    return this.http.post<TokenResposta>(`${API_URL}/auth/login`, { telefone, senha }).pipe(
       tap((r) =>
         localStorage.setItem(
           CHAVE,
@@ -29,8 +29,8 @@ export class AuthService {
     );
   }
 
-  cadastrar(email: string, senha: string, telefone: string) {
-    return this.http.post<Usuario>(`${API_URL}/auth/cadastro`, { email, senha, telefone });
+  cadastrar(nome: string, telefone: string, senha: string) {
+    return this.http.post<Usuario>(`${API_URL}/auth/cadastro`, { nome, telefone, senha });
   }
 
   private sessao(): { token: string; usuario: Usuario; expiraEm: number } | null {

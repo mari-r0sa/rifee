@@ -11,7 +11,7 @@ import { AuthService } from '../auth.service';
   template: `
     <form class="form card" (ngSubmit)="entrar()">
       <h2>Entrar</h2>
-      <label>E-mail <input type="email" name="email" [(ngModel)]="email" required></label>
+      <label>Telefone (com DDD) <input type="tel" name="telefone" [(ngModel)]="telefone" placeholder="(11) 99999-9999" required></label>
       <label>Senha <input type="password" name="senha" [(ngModel)]="senha" required></label>
       @if (erro) { <p class="erro">{{ erro }}</p> }
       <button type="submit" [disabled]="carregando">Entrar</button>
@@ -22,7 +22,7 @@ import { AuthService } from '../auth.service';
 export class LoginComponent {
   private auth = inject(AuthService);
   private router = inject(Router);
-  email = '';
+  telefone = '';
   senha = '';
   erro = '';
   carregando = false;
@@ -30,7 +30,7 @@ export class LoginComponent {
   entrar() {
     this.erro = '';
     this.carregando = true;
-    this.auth.login(this.email, this.senha).subscribe({
+    this.auth.login(this.telefone, this.senha).subscribe({
       next: (r) => this.router.navigate([r.usuario.admin ? '/admin' : '/numeros']),
       error: (e: HttpErrorResponse) => {
         this.carregando = false;

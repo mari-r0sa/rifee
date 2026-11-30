@@ -1,17 +1,17 @@
 import { Component, OnInit, inject } from '@angular/core';
-import { DatePipe } from '@angular/common';
+import { CurrencyPipe, DatePipe } from '@angular/common';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { API_URL } from '../api';
 
 interface ReservaAdmin {
   id: number; numero: number; confirmado: boolean; criado_em: string;
-  usuario_id: number; email: string; telefone: string;
+  usuario_id: number; nome: string; telefone: string; valor_unitario: string | number;
 }
 
 @Component({
   selector: 'app-admin',
   standalone: true,
-  imports: [DatePipe],
+  imports: [DatePipe, CurrencyPipe],
   template: `
     <div class="card">
       <h2>Reservas</h2>
@@ -22,8 +22,9 @@ interface ReservaAdmin {
           <div class="linha">
             <div><strong>Nº {{ r.numero }}</strong>
               <span [class]="r.confirmado ? 'ok' : 'pend'">{{ r.confirmado ? 'Confirmada' : 'Pendente' }}</span></div>
-            <div>{{ r.email }}</div>
+            <div>{{ r.nome }}</div>
             <div>Tel: {{ r.telefone }}</div>
+            <div>{{ valor(r) | currency: 'BRL' }}</div>
             <div class="data">{{ r.criado_em | date: 'dd/MM/yyyy HH:mm' }}</div>
             <div class="acoes">
               @if (!r.confirmado) { <button class="verde" (click)="aprovar(r.id)">Aprovar</button> }
@@ -40,7 +41,7 @@ interface ReservaAdmin {
     .pend { color: #b45309; margin-left: 8px; }
     .data { color: #6b7280; font-size: .85rem; }
     @media (min-width: 720px) {
-      .linha { grid-template-columns: 1.2fr 1.6fr 1.2fr 1fr auto; align-items: center; gap: 12px; }
+      .linha { grid-template-columns: 1.2fr 1.4fr 1.2fr .8fr 1fr auto; align-items: center; gap: 12px; }
     }
   `],
 })
@@ -50,6 +51,8 @@ export class AdminComponent implements OnInit {
   erro = '';
 
   ngOnInit() { this.carregar(); }
+
+  valor(r: ReservaAdmin) { return Number(r.valor_unitario); }
 
   carregar() {
     this.http.get<ReservaAdmin[]>(`${API_URL}/admin/reservas`).subscribe({

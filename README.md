@@ -23,7 +23,7 @@ Aplicação web responsiva para gerenciamento de rifas com números de **1 a 300
 
 ## Estrutura do Banco de Dados (Supabase)
 
-- `public.usuarios`: `id`, `email` (único), `senha` (hash), `telefone`, `admin` (`boolean`, padrão `false`).
+- `public.usuarios`: `id`, `nome`, `telefone` (único, ex.: `5511999999999`, usado como login), `senha` (hash), `admin` (`boolean`, padrão `false`). A migração está em `backend/sql/001_usuarios_telefone_nome.sql`.
 - `public.reservas`: `id`, `reservado_por` (FK para `public.usuarios.id`), `numero` (`1` a `300`), `confirmado` (`boolean`, padrão `false`), `criado_em` (`timestamptz`, padrão `now()`).
 
 String de conexão:
@@ -40,8 +40,8 @@ cd backend
 python -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-copy .env.example .env   # preencha DATABASE_URL (senha real) e JWT_SECRET
-python criar_admin.py admin@exemplo.com 11999999999   # cria o administrador
+copy .env.example .env   # preencha DATABASE_URL (senha real), JWT_SECRET e PRECO_NUMERO (padrão 50)
+python criar_admin.py "Nome do Admin" "(11) 99999-9999"   # cria o administrador
 uvicorn app.main:app --reload --port 8000
 pytest                   # testes de hash e expiração do token
 ```
@@ -61,5 +61,5 @@ A URL da API está em `frontend/src/app/api.ts`.
 ### Endpoints
 
 - `POST /api/auth/cadastro`, `POST /api/auth/login`, `GET /api/auth/me`
-- `GET /api/numeros` (mapa 1..300 e `minhas_reservas`), `POST /api/reservas`
+- `GET /api/numeros` (mapa 1..300 e `minhas_reservas`), `POST /api/reservas` (corpo `{"numeros": [..]}`, retorna valor unitário e total)
 - Admin: `GET /api/admin/reservas`, `POST /api/admin/reservas/{id}/aprovar`, `POST /api/admin/reservas/{id}/rejeitar`

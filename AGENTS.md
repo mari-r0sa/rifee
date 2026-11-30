@@ -11,7 +11,7 @@ Siga estas diretrizes ao gerar ou alterar código neste repositório.
 
 ## Schema Atual do Banco (`public`)
 
-- `public.usuarios`: `id`, `email` (unique), `senha`, `telefone`, `admin` (`boolean`, default `false`).
+- `public.usuarios`: `id`, `nome`, `telefone` (unique, normalizado como `55` + DDD + número, só dígitos; é o login), `senha`, `admin` (`boolean`, default `false`).
 - `public.reservas`: `id`, `reservado_por` (FK -> `usuarios.id`), `numero` (check `1..300`), `confirmado` (`boolean`, default `false`), `criado_em` (`timestamptz`, default `now()`).
 
 ## Regras de Negócio Obrigatórias

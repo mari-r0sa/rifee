@@ -2,7 +2,7 @@ import psycopg
 from fastapi import APIRouter, Depends, HTTPException, status
 
 from .. import repositorio, schemas
-from ..config import NUMERO_MAX, NUMERO_MIN
+from ..config import NUMERO_MAX, NUMERO_MIN, PRECO_NUMERO
 from ..db import limpar_pre_reservas_expiradas, obter_conexao
 from ..deps import usuario_atual
 
@@ -15,30 +15,54 @@ def mapa_numeros(
     conn: psycopg.Connection = Depends(obter_conexao),
 ):
     limpar_pre_reservas_expiradas(conn)
-    ocupados = {r["numero"]: r["reservado_por"] for r in repositorio.listar_numeros_ocupados(conn)}
+    ocupados = {r["numero"]: r for r in repositorio.listar_numeros_ocupados(conn)}
     numeros = []
     minhas = []
+    pendentes = 0
     for n in range(NUMERO_MIN, NUMERO_MAX + 1):
-        dono = ocupados.get(n)
-        minha = dono == usuario["id"]
+        reserva = ocupados.get(n)
+        minha = reserva is not None and reserva["reservado_por"] == usuario["id"]
         if minha:
             minhas.append(n)
-        numeros.append({"numero": n, "estado": "disponivel" if dono is None else "ocupado", "minha": minha})
-    return {"numeros": numeros, "minhas_reservas": minhas}
+            if not reserva["confirmado"]:
+                pendentes += 1
+        numeros.append({"numero": n, "estado": "disponivel" if reserva is None else "ocupado", "minha": minha})
+    return {
+        "numeros": numeros,
+        "minhas_reservas": minhas,
+        "valor_unitario": PRECO_NUMERO,
+        "pendentes": pendentes,
+        "total_devido": PRECO_NUMERO * pendentes,
+    }
 
 
-@router.post("/reservas", response_model=schemas.ReservaCriadaOut, status_code=status.HTTP_201_CREATED)
-def solicitar_reserva(
-    dados: schemas.ReservaIn,
+@router.post("/reservas", response_model=schemas.ReservaLoteOut, status_code=status.HTTP_201_CREATED)
+def solicitar_reservas(
+    dados: schemas.ReservaLoteIn,
     usuario: dict = Depends(usuario_atual),
     conn: psycopg.Connection = Depends(obter_conexao),
 ):
-    if not (NUMERO_MIN <= dados.numero <= NUMERO_MAX):
+    numeros = dados.numeros
+    if not numeros:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Selecione ao menos um número.")
+    if len(set(numeros)) != len(numeros):
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Há números repetidos na seleção.")
+    if any(not (NUMERO_MIN <= n <= NUMERO_MAX) for n in numeros):
         raise HTTPException(
-            status.HTTP_400_BAD_REQUEST, f"O número deve estar entre {NUMERO_MIN} e {NUMERO_MAX}."
+            status.HTTP_400_BAD_REQUEST, f"Os números devem estar entre {NUMERO_MIN} e {NUMERO_MAX}."
         )
-    repositorio.travar_numero(conn, dados.numero)
+    repositorio.travar_numeros(conn, numeros)
     limpar_pre_reservas_expiradas(conn)
-    if repositorio.numero_ocupado(conn, dados.numero):
-        raise HTTPException(status.HTTP_409_CONFLICT, "Este número não está mais disponível.")
-    return repositorio.criar_reserva(conn, usuario["id"], dados.numero)
+    ocupados = repositorio.numeros_ocupados_entre(conn, numeros)
+    if ocupados:
+        lista = ", ".join(str(n) for n in ocupados)
+        raise HTTPException(
+            status.HTTP_409_CONFLICT, f"Número(s) não disponível(is): {lista}. Nenhuma reserva foi feita."
+        )
+    criadas = [repositorio.criar_reserva(conn, usuario["id"], n) for n in sorted(numeros)]
+    return {
+        "reservas": criadas,
+        "valor_unitario": PRECO_NUMERO,
+        "quantidade": len(criadas),
+        "valor_total": PRECO_NUMERO * len(criadas),
+    }
