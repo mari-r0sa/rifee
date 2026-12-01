@@ -29,7 +29,8 @@ JWT_ALGORITMO = "HS256"
 TOKEN_EXPIRA_HORAS = int(os.getenv("TOKEN_EXPIRA_HORAS", "24"))
 CORS_ORIGINS = [o.strip() for o in os.getenv("CORS_ORIGINS", "http://localhost:4200").split(",") if o.strip()]
 PRECO_NUMERO = _preco(os.getenv("PRECO_NUMERO", "50"))
+PIX_CHAVE = os.getenv("PIX_CHAVE", "47988941886")
 
 NUMERO_MIN = 1
-NUMERO_MAX = 300
+NUMERO_MAX = 200
 PRAZO_PRE_RESERVA_DIAS = 3

@@ -2,7 +2,7 @@ import psycopg
 from fastapi import APIRouter, Depends, HTTPException, status
 
 from .. import repositorio, schemas
-from ..config import NUMERO_MAX, NUMERO_MIN, PRECO_NUMERO
+from ..config import NUMERO_MAX, NUMERO_MIN, PIX_CHAVE, PRECO_NUMERO
 from ..db import limpar_pre_reservas_expiradas, obter_conexao
 from ..deps import usuario_atual
 
@@ -31,6 +31,7 @@ def mapa_numeros(
         "numeros": numeros,
         "minhas_reservas": minhas,
         "valor_unitario": PRECO_NUMERO,
+        "pix_chave": PIX_CHAVE,
         "pendentes": pendentes,
         "total_devido": PRECO_NUMERO * pendentes,
     }
@@ -43,6 +44,11 @@ def solicitar_reservas(
     conn: psycopg.Connection = Depends(obter_conexao),
 ):
     numeros = dados.numeros
+    if not dados.pix_confirmado:
+        raise HTTPException(
+            status.HTTP_400_BAD_REQUEST,
+            "Confirme que fez o PIX antes de enviar a reserva para aprovação.",
+        )
     if not numeros:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "Selecione ao menos um número.")
     if len(set(numeros)) != len(numeros):

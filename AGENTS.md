@@ -12,11 +12,11 @@ Siga estas diretrizes ao gerar ou alterar código neste repositório.
 ## Schema Atual do Banco (`public`)
 
 - `public.usuarios`: `id`, `nome`, `telefone` (unique, normalizado como `55` + DDD + número, só dígitos; é o login), `senha`, `admin` (`boolean`, default `false`).
-- `public.reservas`: `id`, `reservado_por` (FK -> `usuarios.id`), `numero` (check `1..300`), `confirmado` (`boolean`, default `false`), `criado_em` (`timestamptz`, default `now()`).
+- `public.reservas`: `id`, `reservado_por` (FK -> `usuarios.id`), `numero` (check `1..200`), `confirmado` (`boolean`, default `false`), `criado_em` (`timestamptz`, default `now()`).
 
 ## Regras de Negócio Obrigatórias
 
-1. **Faixa numérica:** Aceite apenas números inteiros de `1` a `300` (inclusive).
+1. **Faixa numérica:** Aceite apenas números inteiros de `1` a `200` (inclusive).
 2. **Pré-reserva e prazo de 3 dias:**
    - Nova solicitação de reserva cria registro com `confirmado = false` e `criado_em = now()`.
    - O número fica indisponível para outros usuários enquanto a reserva estiver confirmada (`confirmado = true`) ou pendente dentro do prazo de **3 dias** (`criado_em >= now() - interval '3 days'`).
@@ -33,6 +33,6 @@ Siga estas diretrizes ao gerar ou alterar código neste repositório.
 
 ## Padrões de Implementação
 
-- Valide todas as regras de negócio, intervalo `1..300`, expiração de 3 dias e permissões (`admin` vs usuário comum) no **backend Python**.
+- Valide todas as regras de negócio, intervalo `1..200`, expiração de 3 dias e permissões (`admin` vs usuário comum) no **backend Python**.
 - Mantenha o **Angular simples**, organizado e **responsivo** para telas pequenas e grandes.
 - Nunca coloque credenciais reais da string `postgresql://postgres:[YOUR-DATABASE-PASSWORD]@db.xodcvwweeaaaxmupmpvn.supabase.co:5432/postgres` em arquivos versionados.

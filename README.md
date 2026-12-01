@@ -1,6 +1,6 @@
 # Rifee
 
-Aplicação web responsiva para gerenciamento de rifas com números de **1 a 300**, controle de acesso (usuário comum e administrador), aprovação de reservas e expiração automática de pré-reservas não confirmadas em até **3 dias**.
+Aplicação web responsiva para gerenciamento de rifas com números de **1 a 200**, controle de acesso (usuário comum e administrador), aprovação de reservas e expiração automática de pré-reservas não confirmadas em até **3 dias**.
 
 ## Stack Tecnológica
 
@@ -10,7 +10,7 @@ Aplicação web responsiva para gerenciamento de rifas com números de **1 a 300
 
 ## Funcionalidades Principais
 
-- **Números de 1 a 300:** Grade/painel de números responsivo para telas mobile, tablet e desktop.
+- **Números de 1 a 200:** Grade/painel de números responsivo para telas mobile, tablet e desktop.
 - **Controle de acesso:**
   - **Usuário comum:** cadastro e login; solicita pré-reserva de números disponíveis (`confirmado = false`); visualiza números disponíveis, ocupados (confirmados ou pré-reservados ativos) e os seus próprios números.
   - **Administrador:** login administrativo; visualiza todas as reservas, usuários e respectivos **telefones**; aprova (`confirmado = true`) ou rejeita reservas.
@@ -24,7 +24,7 @@ Aplicação web responsiva para gerenciamento de rifas com números de **1 a 300
 ## Estrutura do Banco de Dados (Supabase)
 
 - `public.usuarios`: `id`, `nome`, `telefone` (único, ex.: `5511999999999`, usado como login), `senha` (hash), `admin` (`boolean`, padrão `false`). A migração está em `backend/sql/001_usuarios_telefone_nome.sql`.
-- `public.reservas`: `id`, `reservado_por` (FK para `public.usuarios.id`), `numero` (`1` a `300`), `confirmado` (`boolean`, padrão `false`), `criado_em` (`timestamptz`, padrão `now()`).
+- `public.reservas`: `id`, `reservado_por` (FK para `public.usuarios.id`), `numero` (`1` a `200`), `confirmado` (`boolean`, padrão `false`), `criado_em` (`timestamptz`, padrão `now()`).
 
 String de conexão:
 
@@ -61,5 +61,5 @@ A URL da API está em `frontend/src/app/api.ts`.
 ### Endpoints
 
 - `POST /api/auth/cadastro`, `POST /api/auth/login`, `GET /api/auth/me`
-- `GET /api/numeros` (mapa 1..300 e `minhas_reservas`), `POST /api/reservas` (corpo `{"numeros": [..]}`, retorna valor unitário e total)
+- `GET /api/numeros` (mapa 1..200 e `minhas_reservas`), `POST /api/reservas` (corpo `{"numeros": [..]}`, retorna valor unitário e total)
 - Admin: `GET /api/admin/reservas`, `POST /api/admin/reservas/{id}/aprovar`, `POST /api/admin/reservas/{id}/rejeitar`

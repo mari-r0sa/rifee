@@ -48,8 +48,10 @@ class TokenOut(BaseModel):
 
 
 class ReservaLoteIn(BaseModel):
-    # O intervalo 1..300 é validado na rota (resposta 400 em português).
+    # O intervalo 1..200 é validado na rota (resposta 400 em português).
     numeros: list[int]
+    # O usuário declara que já fez o PIX; sem isso a reserva não é enviada ao admin.
+    pix_confirmado: bool = False
 
 
 class NumeroOut(BaseModel):
@@ -62,6 +64,7 @@ class MapaOut(BaseModel):
     numeros: list[NumeroOut]
     minhas_reservas: list[int]
     valor_unitario: Decimal
+    pix_chave: str
     pendentes: int
     total_devido: Decimal
 
